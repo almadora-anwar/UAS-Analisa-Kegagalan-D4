@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBT Premium Final - Analisa Kegagalan</title>
+<style>
+body{margin:0;font-family:Segoe UI,Arial;background:linear-gradient(135deg,#0d47a1,#42a5f5)}
+.wrap{max-width:1100px;margin:20px auto;padding:15px}
+.card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.timer{background:#c62828;color:#fff;padding:10px 18px;border-radius:10px;font-size:24px;font-weight:bold}
+input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px}
+.progress{height:20px;background:#ddd;border-radius:20px;overflow:hidden}
+.bar{height:100%;width:0;background:#4caf50}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0}
+.nav button{width:42px;height:42px;border:none;border-radius:50%;background:#bdbdbd;color:#fff;font-weight:bold}
+.active{background:#ff9800!important}.done{background:#4caf50!important}
+.q{display:none;background:#f8f9fa;padding:15px;border-radius:10px}
+.opt{display:block;padding:8px;border:1px solid #ddd;border-radius:8px;margin:6px 0;background:#fff}
+.actions button,.mainbtn{padding:12px;border:none;border-radius:8px;color:#fff;font-weight:bold;cursor:pointer}
+.prev{background:#757575}.next{background:#1976d2}.mainbtn{background:#2e7d32}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+<div class="header">
+<div><h2>POLITEKNIK NEGERI SRIWIJAYA</h2><div>CBT Premium UAS Analisa Kegagalan</div></div>
+<div class="timer" id="timer">90:00</div>
+</div>
+
+<input id="nama" placeholder="Nama">
+<input id="nim" placeholder="NIM">
+<input id="kelas" placeholder="Kelas">
+
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div id="stat">0 / 20 Terjawab</div>
+
+<div class="nav" id="nav"></div>
+<div id="area"></div><br>
+
+<button class="actions prev" onclick="prevQ()">← Sebelumnya</button>
+<button class="actions next" onclick="nextQ()">Berikutnya →</button>
+<hr>
+<button class="mainbtn" onclick="finishExam()">Selesai Ujian</button>
+<button class="mainbtn" onclick="window.print()">Export PDF</button>
+<button class="mainbtn" style="background:#d32f2f" onclick="resetRekap()">Reset Rekap</button>
+
+<div id="hasil"></div>
+
+<h3>Rekap Nilai</h3>
+<table id="rekap">
+<tr><th>Nama</th><th>NIM</th><th>Kelas</th><th>Nilai</th></tr>
+</table>
+</div></div>
+
+<script>
+const bank=[
+["RCFA bertujuan untuk ...","Menemukan akar penyebab",["Menentukan biaya","Menentukan umur","Menemukan akar penyebab","Menentukan material"]],
+["Beach mark menunjukkan ...","Fatigue",["Korosi","Fatigue","Aus","Creep"]],
+["Fractography mempelajari ...","Permukaan patahan",["Korosi","Permukaan patahan","Struktur kristal","Komposisi"]],
+["Yield Strength adalah ...","Awal deformasi plastis",["Awal deformasi plastis","Tegangan patah","Korosi","Fatigue"]],
+["Korosi dua logam berbeda disebut ...","Galvanic Corrosion",["Uniform","Pitting","Galvanic Corrosion","Crevice"]],
+["Cup and Cone menunjukkan ...","Patah ulet",["Patah getas","Patah ulet","Korosi","Fatigue"]],
+["Kurva fatigue adalah ...","S-N Curve",["TTT","CCT","S-N Curve","P-V"]],
+["Dimples menandakan ...","Patah ulet",["Patah getas","Patah ulet","Korosi","Creep"]],
+["Metode 5 Why digunakan untuk ...","Menelusuri akar masalah",["Mengukur keras","Menelusuri akar masalah","Mengelas","Menguji"]],
+["Cold Working menyebabkan ...","Work Hardening",["Korosi","Work Hardening","Pelelehan","Aus"]],
+["Von Mises untuk ...","Material ulet",["Material getas","Material ulet","Keramik","Beton"]],
+["Retak quenching disebut ...","Quench Crack",["Fatigue Crack","Quench Crack","Wear","SCC"]],
+["Korosi sumuran adalah ...","Pitting",["Uniform","Pitting","Galvanic","Intergranular"]],
+["Tresca berdasarkan ...","Tegangan geser maksimum",["Regangan","Energi","Tegangan geser maksimum","Tegangan utama"]],
+["Fatigue terjadi akibat ...","Beban berulang",["Beban statis","Beban berulang","Korosi","Panas"]],
+["Endurance limit adalah ...","Batas fatigue",["Batas luluh","Batas fatigue","Batas korosi","Batas patah"]],
+["Welding crack akibat ...","Pengelasan",["Korosi","Pengelasan","Fatigue","Creep"]],
+["Retak fatigue dimulai pada ...","Konsentrasi tegangan",["Inti","Permukaan halus","Konsentrasi tegangan","Zona lunak"]],
+["Uniform corrosion adalah ...","Korosi merata",["Korosi merata","Korosi sumuran","SCC","Galvanik"]],
+["Patah getas ditandai ...","Deformasi kecil",["Deformasi besar","Deformasi kecil","Dimples","Cup cone"]]
+];
+function sh(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const soal=sh([...bank]).map(s=>({q:s[0],a:s[1],o:sh([...s[2]])}));
+let cur=0;
+soal.forEach((s,i)=>{
+ nav.innerHTML+=`<button id=n${i} onclick="showQ(${i})">${i+1}</button>`;
+ let ops=s.o.map((o,k)=>`<label class='opt'><input type='radio' name='q${i}' value='${o}' onchange='upd(${i})'> ${String.fromCharCode(65+k)}. ${o}</label>`).join('');
+ area.innerHTML+=`<div class='q' id='q${i}'><h3>Soal ${i+1}</h3><p>${s.q}</p>${ops}</div>`;
+});
+function showQ(i){document.querySelectorAll('.q').forEach(x=>x.style.display='none');document.getElementById('q'+i).style.display='block';document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.getElementById('n'+i).classList.add('active');cur=i;}
+showQ(0);
+function upd(i){document.getElementById('n'+i).classList.add('done');let c=0;for(let k=0;k<20;k++){if(document.querySelector(`input[name=q${k}]:checked`))c++;}bar.style.width=(c*5)+'%';stat.innerText=c+' / 20 Terjawab';}
+function prevQ(){if(cur>0)showQ(cur-1)}
+function nextQ(){if(cur<19)showQ(cur+1)}
+let t=5400;setInterval(()=>{let m=Math.floor(t/60),s=t%60;timer.innerText=m+":"+(s<10?"0":"")+s;if(t>0)t--;},1000);
+function finishExam(){
+ let benar=0;
+ soal.forEach((s,i)=>{let j=document.querySelector(`input[name=q${i}]:checked`);if(j&&j.value===s.a)benar++;});
+ let nilai=Math.round(benar/20*100);
+ hasil.innerHTML=`<h3>Hasil</h3><p>Nilai: <b>${nilai}</b></p>`;
+ let r=rekap.insertRow(-1);
+ r.insertCell(0).innerText=nama.value;
+ r.insertCell(1).innerText=nim.value;
+ r.insertCell(2).innerText=kelas.value;
+ r.insertCell(3).innerText=nilai;
+}
+function resetRekap(){
+ if(confirm('Hapus semua rekap nilai?')){
+  let t=document.getElementById('rekap');
+  while(t.rows.length>1)t.deleteRow(1);
+ }
+}
+</script>
+</body></html>
